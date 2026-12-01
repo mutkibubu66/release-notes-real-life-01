@@ -21,10 +21,17 @@ def main() -> None:
         )
     if not text.strip():
         raise SystemExit("entry must not be only whitespace")
+    if "\n" in text or "\r" in text:
+        raise SystemExit("entry must be a single line")
+    # Read-back: the file on disk must be byte-identical to the line.
     out_dir = "/output"
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
         f.write(text)
+    with open(path, "r", encoding="utf-8") as f:
+        if f.read() != text:
+            raise SystemExit("read-back mismatch")
 
 
 if __name__ == "__main__":
